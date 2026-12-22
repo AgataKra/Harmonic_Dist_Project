@@ -27,6 +27,10 @@ class OptimizationStepData:
     i_phase_a: np.ndarray
     v_out: np.ndarray
     i_out: np.ndarray
+    full_time: np.ndarray
+    full_i_phase_a: np.ndarray
+    full_v_out: np.ndarray
+    full_i_out: np.ndarray
 
 
 class OptimizationRunner:
@@ -86,6 +90,10 @@ class OptimizationRunner:
             excess_drop = total_drop_percent - 3.0
             score += 100.0 * (excess_drop ** 2) + 50.0 * excess_drop
 
+        startup_mask = result.time <= 0.06
+        if not np.any(startup_mask):
+            startup_mask = np.ones_like(result.time, dtype=bool)
+
         if history is not None:
             step_num = len(history) + 1
             history.append(
@@ -105,6 +113,10 @@ class OptimizationRunner:
                     i_phase_a=settled_i_phase_a,
                     v_out=settled_v_out,
                     i_out=settled_i_out,
+                    full_time=result.time[startup_mask],
+                    full_i_phase_a=result.input_currents["Phase A"][startup_mask],
+                    full_v_out=result.output_voltage[startup_mask],
+                    full_i_out=result.output_current[startup_mask],
                 )
             )
 
